@@ -89,7 +89,7 @@ function updateSlider() {
 }
 
 function onSliderUpdate() {
-  const sliderValue = sliderElement.noUiSlider.get();
+  const sliderValue = Number(sliderElement.noUiSlider.get());
   effectLevelInput.value = sliderValue;
 
   if (isDefaultEffect()) {

@@ -28,6 +28,9 @@ async function load(route, errorText, method = Method.GET, body = null) {
   if (!response.ok) {
     throw new Error(errorText);
   }
+  if (method === Method.POST) {
+    return response;
+  }
   return response.json();
 }
 
