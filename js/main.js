@@ -1,7 +1,13 @@
-import { generatePhotos } from './data.js';
+import { getData } from './api.js';
 import { renderThumbnails } from './thumbnails.js';
 import { openBigPicture } from './big-picture.js';
+import { showAlert } from './message.js';
 import './form.js';
 
-const photos = generatePhotos();
-renderThumbnails(photos, openBigPicture);
+getData()
+  .then((photos) => {
+    renderThumbnails(photos, openBigPicture);
+  })
+  .catch((err) => {
+    showAlert(err.message);
+  });
