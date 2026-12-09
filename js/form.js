@@ -1,15 +1,23 @@
 import { isEscapeKey } from './util.js';
 import { resetScale } from './scale.js';
 import { resetEffects } from './effects.js';
+import { sendData } from './api.js';
+import { showSuccessMessage, showErrorMessage } from './message.js';
 
 const MAX_HASHTAG_COUNT = 5;
 const MAX_COMMENT_LENGTH = 140;
 const VALID_HASHTAG_REGEX = /^#[a-zа-яё0-9]{1,19}$/i;
 
+const SubmitButtonText = {
+  IDLE: 'Опубликовать',
+  SENDING: 'Публикую...',
+};
+
 const uploadForm = document.querySelector('#upload-select-image');
 const fileInput = uploadForm.querySelector('.img-upload__input');
 const overlay = uploadForm.querySelector('.img-upload__overlay');
 const cancelButton = uploadForm.querySelector('.img-upload__cancel');
+const submitButton = uploadForm.querySelector('.img-upload__submit');
 const hashtagsInput = uploadForm.querySelector('.text__hashtags');
 const descriptionInput = uploadForm.querySelector('.text__description');
 
@@ -97,6 +105,22 @@ function isTextFieldFocused() {
 }
 
 /**
+ * Блокирует кнопку отправки формы на время запроса.
+ */
+function blockSubmitButton() {
+  submitButton.disabled = true;
+  submitButton.textContent = SubmitButtonText.SENDING;
+}
+
+/**
+ * Разблокирует кнопку отправки формы после завершения запроса.
+ */
+function unblockSubmitButton() {
+  submitButton.disabled = false;
+  submitButton.textContent = SubmitButtonText.IDLE;
+}
+
+/**
  * Закрывает форму редактирования изображения и сбрасывает значения полей.
  */
 function closeUploadModal() {
@@ -115,7 +139,8 @@ function closeUploadModal() {
  * @param {KeyboardEvent} evt - Событие клавиатуры.
  */
 function onDocumentKeydown(evt) {
-  if (isEscapeKey(evt) && !isTextFieldFocused()) {
+  const isErrorModalOpen = Boolean(document.querySelector('.error'));
+  if (isEscapeKey(evt) && !isTextFieldFocused() && !isErrorModalOpen) {
     evt.preventDefault();
     closeUploadModal();
   }
@@ -139,9 +164,22 @@ function onCancelButtonClick() {
 }
 
 function onUploadFormSubmit(evt) {
+  evt.preventDefault();
+
   if (!pristine.validate()) {
-    evt.preventDefault();
+    return;
   }
+
+  blockSubmitButton();
+  sendData(new FormData(evt.target))
+    .then(() => {
+      closeUploadModal();
+      showSuccessMessage();
+    })
+    .catch(() => {
+      showErrorMessage();
+    })
+    .finally(unblockSubmitButton);
 }
 
 fileInput.addEventListener('change', onFileInputChange);
