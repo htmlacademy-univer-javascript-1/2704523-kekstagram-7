@@ -2,6 +2,12 @@ const pictureTemplate = document.querySelector('#picture')
   .content
   .querySelector('.picture');
 
+const container = document.querySelector('.pictures');
+
+let currentPhotos = [];
+let onThumbnailClickCallback = null;
+let isListenerAttached = false;
+
 /**
  * Создаёт DOM-элемент миниатюры фотографии по шаблону.
  * @param {Object} photo - Объект с данными фотографии.
@@ -20,33 +26,41 @@ function createThumbnail({ id, url, description, likes, comments }) {
   return thumbnail;
 }
 
+function onContainerClick(evt) {
+  const thumbnail = evt.target.closest('[data-thumbnail-id]');
+  if (!thumbnail || !onThumbnailClickCallback) {
+    return;
+  }
+
+  evt.preventDefault();
+  const photo = currentPhotos.find((item) => item.id === Number(thumbnail.dataset.thumbnailId));
+  if (photo) {
+    onThumbnailClickCallback(photo);
+  }
+}
+
 /**
  * Отрисовывает миниатюры фотографий в контейнер .pictures и вешает обработчик клика.
  * @param {Array<Object>} photos - Массив объектов фотографий.
  * @param {Function} onThumbnailClick - Колбэк при клике на миниатюру.
  */
 function renderThumbnails(photos, onThumbnailClick) {
-  const container = document.querySelector('.pictures');
-  const fragment = document.createDocumentFragment();
+  currentPhotos = photos;
+  onThumbnailClickCallback = onThumbnailClick;
 
+  container.querySelectorAll('.picture').forEach((element) => element.remove());
+
+  const fragment = document.createDocumentFragment();
   photos.forEach((photo) => {
     fragment.appendChild(createThumbnail(photo));
   });
 
   container.appendChild(fragment);
 
-  container.addEventListener('click', (evt) => {
-    const thumbnail = evt.target.closest('[data-thumbnail-id]');
-    if (!thumbnail) {
-      return;
-    }
-
-    evt.preventDefault();
-    const photo = photos.find((item) => item.id === Number(thumbnail.dataset.thumbnailId));
-    if (photo) {
-      onThumbnailClick(photo);
-    }
-  });
+  if (!isListenerAttached) {
+    container.addEventListener('click', onContainerClick);
+    isListenerAttached = true;
+  }
 }
 
 export { renderThumbnails };

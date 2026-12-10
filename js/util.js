@@ -28,4 +28,19 @@ function isEscapeKey(evt) {
   return evt.key === 'Escape';
 }
 
-export { getRandomInteger, getRandomArrayElement, isEscapeKey };
+/**
+ * Устраняет дребезг вызовов функции.
+ * @param {Function} callback - Целевая функция.
+ * @param {number} [timeoutDelay=500] - Задержка в миллисекундах.
+ * @returns {Function} Обёртка с задержкой.
+ */
+function debounce(callback, timeoutDelay = 500) {
+  let timeoutId;
+
+  return (...rest) => {
+    clearTimeout(timeoutId);
+    timeoutId = setTimeout(() => callback.apply(this, rest), timeoutDelay);
+  };
+}
+
+export { getRandomInteger, getRandomArrayElement, isEscapeKey, debounce };
