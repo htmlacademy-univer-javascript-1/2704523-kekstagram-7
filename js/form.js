@@ -7,6 +7,7 @@ import { showSuccessMessage, showErrorMessage } from './message.js';
 const MAX_HASHTAG_COUNT = 5;
 const MAX_COMMENT_LENGTH = 140;
 const VALID_HASHTAG_REGEX = /^#[a-zа-яё0-9]{1,19}$/i;
+const FILE_TYPES = ['jpg', 'jpeg', 'png'];
 
 const SubmitButtonText = {
   IDLE: 'Опубликовать',
@@ -20,6 +21,10 @@ const cancelButton = uploadForm.querySelector('.img-upload__cancel');
 const submitButton = uploadForm.querySelector('.img-upload__submit');
 const hashtagsInput = uploadForm.querySelector('.text__hashtags');
 const descriptionInput = uploadForm.querySelector('.text__description');
+const previewImage = uploadForm.querySelector('.img-upload__preview img');
+const effectsPreviews = uploadForm.querySelectorAll('.effects__preview');
+
+let currentImageUrl = '';
 
 const pristine = new Pristine(uploadForm, {
   classTo: 'img-upload__field-wrapper',
@@ -129,6 +134,10 @@ function closeUploadModal() {
   pristine.reset();
   resetScale();
   resetEffects();
+  if (currentImageUrl) {
+    URL.revokeObjectURL(currentImageUrl);
+    currentImageUrl = '';
+  }
   overlay.classList.add('hidden');
   document.body.classList.remove('modal-open');
   document.removeEventListener('keydown', onDocumentKeydown);
@@ -155,7 +164,34 @@ function openUploadModal() {
   document.addEventListener('keydown', onDocumentKeydown);
 }
 
+/**
+ * Подставляет выбранное изображение в превью формы и превью эффектов.
+ */
+function updatePreviewImage() {
+  const file = fileInput.files[0];
+  if (!file) {
+    return;
+  }
+
+  const fileName = file.name.toLowerCase();
+  const matches = FILE_TYPES.some((type) => fileName.endsWith(type));
+  if (!matches) {
+    return;
+  }
+
+  if (currentImageUrl) {
+    URL.revokeObjectURL(currentImageUrl);
+  }
+
+  currentImageUrl = URL.createObjectURL(file);
+  previewImage.src = currentImageUrl;
+  effectsPreviews.forEach((preview) => {
+    preview.style.backgroundImage = `url(${currentImageUrl})`;
+  });
+}
+
 function onFileInputChange() {
+  updatePreviewImage();
   openUploadModal();
 }
 

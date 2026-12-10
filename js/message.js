@@ -16,6 +16,7 @@ const errorTemplate = document.querySelector('#error')
  */
 function showAlert(message) {
   const alertContainer = document.createElement('div');
+  alertContainer.classList.add('data-error');
   alertContainer.style.zIndex = '100';
   alertContainer.style.position = 'fixed';
   alertContainer.style.left = '0';
@@ -42,6 +43,7 @@ function showAlert(message) {
  */
 function showModalMessage(template, buttonSelector) {
   const messageElement = template.cloneNode(true);
+  messageElement.style.zIndex = '1000';
   const closeButton = messageElement.querySelector(buttonSelector);
 
   function closeMessage() {
