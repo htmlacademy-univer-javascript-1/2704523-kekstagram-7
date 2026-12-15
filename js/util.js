@@ -5,9 +5,7 @@ const DEFAULT_DEBOUNCE_DELAY = 500;
  * @param {KeyboardEvent} evt - Событие клавиатуры.
  * @returns {boolean} true, если нажата клавиша Escape.
  */
-function isEscapeKey(evt) {
-  return evt.key === 'Escape';
-}
+const isEscapeKey = (evt) => evt.key === 'Escape';
 
 /**
  * Устраняет дребезг вызовов функции.
@@ -15,13 +13,13 @@ function isEscapeKey(evt) {
  * @param {number} [timeoutDelay=DEFAULT_DEBOUNCE_DELAY] - Задержка в миллисекундах.
  * @returns {Function} Обёртка с задержкой.
  */
-function debounce(callback, timeoutDelay = DEFAULT_DEBOUNCE_DELAY) {
+const debounce = (callback, timeoutDelay = DEFAULT_DEBOUNCE_DELAY) => {
   let timeoutId;
 
   return (...rest) => {
     clearTimeout(timeoutId);
-    timeoutId = setTimeout(() => callback.apply(this, rest), timeoutDelay);
+    timeoutId = setTimeout(() => callback(...rest), timeoutDelay);
   };
-}
+};
 
 export { isEscapeKey, debounce };

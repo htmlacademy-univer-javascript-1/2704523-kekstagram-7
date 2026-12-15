@@ -14,19 +14,19 @@ const SubmitButtonText = {
   SENDING: 'Публикую...',
 };
 
-const uploadForm = document.querySelector('#upload-select-image');
-const fileInput = uploadForm.querySelector('.img-upload__input');
-const overlay = uploadForm.querySelector('.img-upload__overlay');
-const cancelButton = uploadForm.querySelector('.img-upload__cancel');
-const submitButton = uploadForm.querySelector('.img-upload__submit');
-const hashtagsInput = uploadForm.querySelector('.text__hashtags');
-const descriptionInput = uploadForm.querySelector('.text__description');
-const previewImage = uploadForm.querySelector('.img-upload__preview img');
-const effectsPreviews = uploadForm.querySelectorAll('.effects__preview');
+const uploadFormElement = document.querySelector('#upload-select-image');
+const fileInputElement = uploadFormElement.querySelector('.img-upload__input');
+const overlayElement = uploadFormElement.querySelector('.img-upload__overlay');
+const cancelButtonElement = uploadFormElement.querySelector('.img-upload__cancel');
+const submitButtonElement = uploadFormElement.querySelector('.img-upload__submit');
+const hashtagsInputElement = uploadFormElement.querySelector('.text__hashtags');
+const descriptionInputElement = uploadFormElement.querySelector('.text__description');
+const previewImageElement = uploadFormElement.querySelector('.img-upload__preview img');
+const effectsPreviewElements = uploadFormElement.querySelectorAll('.effects__preview');
 
 let currentImageUrl = '';
 
-const pristine = new Pristine(uploadForm, {
+const pristine = new Pristine(uploadFormElement, {
   classTo: 'img-upload__field-wrapper',
   errorTextParent: 'img-upload__field-wrapper',
   errorTextClass: 'img-upload__field-wrapper--error',
@@ -37,66 +37,62 @@ const pristine = new Pristine(uploadForm, {
  * @param {string} value - Значение поля ввода хэш-тегов.
  * @returns {Array<string>} Массив хэш-тегов.
  */
-function parseHashtags(value) {
-  return value.trim().split(/\s+/).filter(Boolean);
-}
+const parseHashtags = (value) => value.trim().split(/\s+/).filter(Boolean);
 
 /**
  * Проверяет, соответствует ли каждый хэш-тег формату и длине.
  * @param {string} value - Значение поля ввода.
  * @returns {boolean} true, если все хэш-теги валидны.
  */
-function validateHashtagFormat(value) {
+const validateHashtagFormat = (value) => {
   const tags = parseHashtags(value);
   return tags.every((tag) => VALID_HASHTAG_REGEX.test(tag));
-}
+};
 
 /**
  * Проверяет, что количество хэш-тегов не превышает допустимый лимит.
  * @param {string} value - Значение поля ввода.
  * @returns {boolean} true, если хэш-тегов не больше MAX_HASHTAG_COUNT.
  */
-function validateHashtagCount(value) {
+const validateHashtagCount = (value) => {
   const tags = parseHashtags(value);
   return tags.length <= MAX_HASHTAG_COUNT;
-}
+};
 
 /**
  * Проверяет уникальность хэш-тегов без учёта регистра.
  * @param {string} value - Значение поля ввода.
  * @returns {boolean} true, если дубликатов нет.
  */
-function validateHashtagUniqueness(value) {
-  const tags = parseHashtags(value).map((tag) => tag.toLowerCase());
+const validateHashtagUniqueness = (value) => {
+  const tags = parseHashtags(value.toLowerCase());
   return new Set(tags).size === tags.length;
-}
+};
 
 /**
  * Проверяет длину комментария.
  * @param {string} value - Значение поля комментария.
  * @returns {boolean} true, если длина не превышает MAX_COMMENT_LENGTH.
  */
-function validateCommentLength(value) {
-  return value.length <= MAX_COMMENT_LENGTH;
-}
+const validateCommentLength = (value) => value.length <= MAX_COMMENT_LENGTH;
 
 pristine.addValidator(
-  hashtagsInput,
+  hashtagsInputElement,
   validateHashtagFormat,
   'Хэш-тег должен начинаться с #, содержать только буквы и цифры (до 20 символов)'
 );
 pristine.addValidator(
-  hashtagsInput,
+  hashtagsInputElement,
   validateHashtagCount,
   `Нельзя указать больше ${MAX_HASHTAG_COUNT} хэш-тегов`
 );
 pristine.addValidator(
-  hashtagsInput,
+  hashtagsInputElement,
   validateHashtagUniqueness,
   'Хэш-теги не должны повторяться'
 );
 pristine.addValidator(
-  descriptionInput,
+  descriptionInputElement,
   validateCommentLength,
   `Длина комментария не может превышать ${MAX_COMMENT_LENGTH} символов`
 );
@@ -105,32 +101,31 @@ pristine.addValidator(
  * Проверяет, находится ли фокус в текстовом поле формы.
  * @returns {boolean} true, если фокус в поле хэш-тегов или комментария.
  */
-function isTextFieldFocused() {
-  return document.activeElement === hashtagsInput || document.activeElement === descriptionInput;
-}
+const isTextFieldFocused = () =>
+  document.activeElement === hashtagsInputElement || document.activeElement === descriptionInputElement;
 
 /**
  * Блокирует кнопку отправки формы на время запроса.
  */
-function blockSubmitButton() {
-  submitButton.disabled = true;
-  submitButton.textContent = SubmitButtonText.SENDING;
-}
+const blockSubmitButton = () => {
+  submitButtonElement.disabled = true;
+  submitButtonElement.textContent = SubmitButtonText.SENDING;
+};
 
 /**
  * Разблокирует кнопку отправки формы после завершения запроса.
  */
-function unblockSubmitButton() {
-  submitButton.disabled = false;
-  submitButton.textContent = SubmitButtonText.IDLE;
-}
+const unblockSubmitButton = () => {
+  submitButtonElement.disabled = false;
+  submitButtonElement.textContent = SubmitButtonText.IDLE;
+};
 
 /**
  * Закрывает форму редактирования изображения и сбрасывает значения полей.
  */
-function closeUploadModal() {
-  uploadForm.reset();
-  fileInput.value = '';
+const closeUploadModal = () => {
+  uploadFormElement.reset();
+  fileInputElement.value = '';
   pristine.reset();
   resetScale();
   resetEffects();
@@ -138,10 +133,11 @@ function closeUploadModal() {
     URL.revokeObjectURL(currentImageUrl);
     currentImageUrl = '';
   }
-  overlay.classList.add('hidden');
+  overlayElement.classList.add('hidden');
   document.body.classList.remove('modal-open');
   document.removeEventListener('keydown', onDocumentKeydown);
-}
+  cancelButtonElement.removeEventListener('click', onCancelButtonClick);
+};
 
 /**
  * Обработчик нажатия клавиш при открытой форме редактирования.
@@ -156,19 +152,27 @@ function onDocumentKeydown(evt) {
 }
 
 /**
+ * Обработчик клика по кнопке закрытия формы.
+ */
+function onCancelButtonClick() {
+  closeUploadModal();
+}
+
+/**
  * Открывает форму редактирования изображения.
  */
-function openUploadModal() {
-  overlay.classList.remove('hidden');
+const openUploadModal = () => {
+  overlayElement.classList.remove('hidden');
   document.body.classList.add('modal-open');
   document.addEventListener('keydown', onDocumentKeydown);
-}
+  cancelButtonElement.addEventListener('click', onCancelButtonClick);
+};
 
 /**
  * Подставляет выбранное изображение в превью формы и превью эффектов.
  */
-function updatePreviewImage() {
-  const file = fileInput.files[0];
+const updatePreviewImage = () => {
+  const file = fileInputElement.files[0];
   if (!file) {
     return;
   }
@@ -184,22 +188,18 @@ function updatePreviewImage() {
   }
 
   currentImageUrl = URL.createObjectURL(file);
-  previewImage.src = currentImageUrl;
-  effectsPreviews.forEach((preview) => {
-    preview.style.backgroundImage = `url(${currentImageUrl})`;
+  previewImageElement.src = currentImageUrl;
+  effectsPreviewElements.forEach((previewElement) => {
+    previewElement.style.backgroundImage = `url(${currentImageUrl})`;
   });
-}
+};
 
-function onFileInputChange() {
+const onFileInputChange = () => {
   updatePreviewImage();
   openUploadModal();
-}
+};
 
-function onCancelButtonClick() {
-  closeUploadModal();
-}
-
-function onUploadFormSubmit(evt) {
+const onUploadFormSubmit = (evt) => {
   evt.preventDefault();
 
   if (!pristine.validate()) {
@@ -216,8 +216,7 @@ function onUploadFormSubmit(evt) {
       showErrorMessage();
     })
     .finally(unblockSubmitButton);
-}
+};
 
-fileInput.addEventListener('change', onFileInputChange);
-cancelButton.addEventListener('click', onCancelButtonClick);
-uploadForm.addEventListener('submit', onUploadFormSubmit);
+fileInputElement.addEventListener('change', onFileInputChange);
+uploadFormElement.addEventListener('submit', onUploadFormSubmit);

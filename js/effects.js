@@ -51,27 +51,26 @@ const EFFECTS = {
 
 const DEFAULT_EFFECT = EFFECTS.none;
 
-const previewImage = document.querySelector('.img-upload__preview img');
-const effectsContainer = document.querySelector('.effects');
-const sliderContainer = document.querySelector('.img-upload__effect-level');
+const previewImageElement = document.querySelector('.img-upload__preview img');
+const effectsContainerElement = document.querySelector('.effects');
+const sliderContainerElement = document.querySelector('.img-upload__effect-level');
 const sliderElement = document.querySelector('.effect-level__slider');
-const effectLevelInput = document.querySelector('.effect-level__value');
+const effectLevelInputElement = document.querySelector('.effect-level__value');
 
 let currentEffect = DEFAULT_EFFECT;
+let currentEffectClass = '';
 
-function isDefaultEffect() {
-  return currentEffect === DEFAULT_EFFECT;
-}
+const isDefaultEffect = () => currentEffect === DEFAULT_EFFECT;
 
-function showSlider() {
-  sliderContainer.classList.remove('hidden');
-}
+const showSlider = () => {
+  sliderContainerElement.classList.remove('hidden');
+};
 
-function hideSlider() {
-  sliderContainer.classList.add('hidden');
-}
+const hideSlider = () => {
+  sliderContainerElement.classList.add('hidden');
+};
 
-function updateSlider() {
+const updateSlider = () => {
   sliderElement.noUiSlider.updateOptions({
     range: {
       min: currentEffect.min,
@@ -86,37 +85,44 @@ function updateSlider() {
   } else {
     showSlider();
   }
-}
+};
 
-function onSliderUpdate() {
+const onSliderUpdate = () => {
   const sliderValue = Number(sliderElement.noUiSlider.get());
-  effectLevelInput.value = sliderValue;
+  effectLevelInputElement.value = sliderValue;
 
-  if (isDefaultEffect()) {
-    previewImage.style.filter = DEFAULT_EFFECT.filter;
-  } else {
-    previewImage.style.filter = `${currentEffect.filter}(${sliderValue}${currentEffect.unit})`;
-  }
-}
+  previewImageElement.style.filter = isDefaultEffect()
+    ? DEFAULT_EFFECT.filter
+    : `${currentEffect.filter}(${sliderValue}${currentEffect.unit})`;
+};
 
-function onEffectsChange(evt) {
+const onEffectsChange = (evt) => {
   if (!evt.target.classList.contains('effects__radio')) {
     return;
   }
 
+  if (currentEffectClass) {
+    previewImageElement.classList.remove(currentEffectClass);
+  }
+
   currentEffect = EFFECTS[evt.target.value] || DEFAULT_EFFECT;
-  previewImage.className = `effects__preview--${currentEffect.name}`;
+  currentEffectClass = `effects__preview--${currentEffect.name}`;
+  previewImageElement.classList.add(currentEffectClass);
   updateSlider();
-}
+};
 
 /**
  * Сбрасывает эффект на «Оригинал» и скрывает слайдер.
  */
-function resetEffects() {
+const resetEffects = () => {
+  if (currentEffectClass) {
+    previewImageElement.classList.remove(currentEffectClass);
+    currentEffectClass = '';
+  }
+
   currentEffect = DEFAULT_EFFECT;
-  previewImage.className = '';
   updateSlider();
-}
+};
 
 noUiSlider.create(sliderElement, {
   range: {
@@ -130,7 +136,7 @@ noUiSlider.create(sliderElement, {
 
 hideSlider();
 
-effectsContainer.addEventListener('change', onEffectsChange);
+effectsContainerElement.addEventListener('change', onEffectsChange);
 sliderElement.noUiSlider.on('update', onSliderUpdate);
 
 export { resetEffects };

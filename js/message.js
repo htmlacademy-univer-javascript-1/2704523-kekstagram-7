@@ -1,12 +1,14 @@
 import { isEscapeKey } from './util.js';
 
 const ALERT_SHOW_TIME = 5000;
+const ALERT_Z_INDEX = '100';
+const MODAL_Z_INDEX = '1000';
 
-const successTemplate = document.querySelector('#success')
+const successTemplateElement = document.querySelector('#success')
   .content
   .querySelector('.success');
 
-const errorTemplate = document.querySelector('#error')
+const errorTemplateElement = document.querySelector('#error')
   .content
   .querySelector('.error');
 
@@ -14,43 +16,44 @@ const errorTemplate = document.querySelector('#error')
  * Показывает баннер с сообщением об ошибке загрузки данных.
  * @param {string} message - Текст ошибки.
  */
-function showAlert(message) {
-  const alertContainer = document.createElement('div');
-  alertContainer.classList.add('data-error');
-  alertContainer.style.zIndex = '100';
-  alertContainer.style.position = 'fixed';
-  alertContainer.style.left = '0';
-  alertContainer.style.top = '0';
-  alertContainer.style.right = '0';
-  alertContainer.style.padding = '12px 10px';
-  alertContainer.style.fontSize = '18px';
-  alertContainer.style.textAlign = 'center';
-  alertContainer.style.backgroundColor = '#e33b2b';
-  alertContainer.style.color = '#ffffff';
+const showAlert = (message) => {
+  const alertContainerElement = document.createElement('div');
+  alertContainerElement.classList.add('data-error');
+  alertContainerElement.style.zIndex = ALERT_Z_INDEX;
+  alertContainerElement.style.position = 'fixed';
+  alertContainerElement.style.left = '0';
+  alertContainerElement.style.top = '0';
+  alertContainerElement.style.right = '0';
+  alertContainerElement.style.padding = '12px 10px';
+  alertContainerElement.style.fontSize = '18px';
+  alertContainerElement.style.textAlign = 'center';
+  alertContainerElement.style.backgroundColor = '#e33b2b';
+  alertContainerElement.style.color = '#ffffff';
 
-  alertContainer.textContent = message;
-  document.body.append(alertContainer);
+  alertContainerElement.textContent = message;
+  document.body.append(alertContainerElement);
 
   setTimeout(() => {
-    alertContainer.remove();
+    alertContainerElement.remove();
   }, ALERT_SHOW_TIME);
-}
+};
 
 /**
  * Показывает модальное сообщение по переданному шаблону.
- * @param {HTMLElement} template - Шаблон сообщения.
+ * @param {HTMLElement} templateElement - Шаблон сообщения.
  * @param {string} buttonSelector - Селектор кнопки закрытия.
  */
-function showModalMessage(template, buttonSelector) {
-  const messageElement = template.cloneNode(true);
-  messageElement.style.zIndex = '1000';
-  const closeButton = messageElement.querySelector(buttonSelector);
+const showModalMessage = (templateElement, buttonSelector) => {
+  const messageElement = templateElement.cloneNode(true);
+  messageElement.style.zIndex = MODAL_Z_INDEX;
+  const closeButtonElement = messageElement.querySelector(buttonSelector);
 
-  function closeMessage() {
+  const closeMessage = () => {
     messageElement.remove();
+    closeButtonElement.removeEventListener('click', onCloseButtonClick);
     document.removeEventListener('keydown', onDocumentKeydown);
     document.removeEventListener('click', onDocumentClick);
-  }
+  };
 
   function onDocumentKeydown(evt) {
     if (isEscapeKey(evt)) {
@@ -69,25 +72,25 @@ function showModalMessage(template, buttonSelector) {
     closeMessage();
   }
 
-  closeButton.addEventListener('click', onCloseButtonClick);
+  closeButtonElement.addEventListener('click', onCloseButtonClick);
   document.addEventListener('keydown', onDocumentKeydown);
   document.addEventListener('click', onDocumentClick);
 
   document.body.append(messageElement);
-}
+};
 
 /**
  * Показывает сообщение об успешной отправке формы.
  */
-function showSuccessMessage() {
-  showModalMessage(successTemplate, '.success__button');
-}
+const showSuccessMessage = () => {
+  showModalMessage(successTemplateElement, '.success__button');
+};
 
 /**
  * Показывает сообщение об ошибке отправки формы.
  */
-function showErrorMessage() {
-  showModalMessage(errorTemplate, '.error__button');
-}
+const showErrorMessage = () => {
+  showModalMessage(errorTemplateElement, '.error__button');
+};
 
 export { showAlert, showSuccessMessage, showErrorMessage };

@@ -23,7 +23,7 @@ const ErrorText = {
  * @param {FormData|null} [body=null] - Тело запроса.
  * @returns {Promise<*>} Распарсенный JSON-ответ.
  */
-async function load(route, errorText, method = Method.GET, body = null) {
+const load = async (route, errorText, method = Method.GET, body = null) => {
   const response = await fetch(`${BASE_URL}${route}`, { method, body });
   if (!response.ok) {
     throw new Error(errorText);
@@ -32,23 +32,19 @@ async function load(route, errorText, method = Method.GET, body = null) {
     return response;
   }
   return response.json();
-}
+};
 
 /**
  * Загружает массив фотографий с сервера.
  * @returns {Promise<Array<Object>>} Массив фотографий.
  */
-function getData() {
-  return load(Route.GET_DATA, ErrorText.GET_DATA);
-}
+const getData = () => load(Route.GET_DATA, ErrorText.GET_DATA);
 
 /**
  * Отправляет данные формы на сервер.
  * @param {FormData} body - Данные формы.
  * @returns {Promise<*>} Ответ сервера.
  */
-function sendData(body) {
-  return load(Route.SEND_DATA, ErrorText.SEND_DATA, Method.POST, body);
-}
+const sendData = (body) => load(Route.SEND_DATA, ErrorText.SEND_DATA, Method.POST, body);
 
 export { getData, sendData };
